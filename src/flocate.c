@@ -216,11 +216,11 @@ int main(int argc, char **argv)
         case EDITOR: search_options.editor = optarg; break;
         case VERSION:
             if (mode == HUMAN)
-                puts("flocate 0.2.0");
+                puts("flocate " FLOCATE_VERSION);
             else {
                 begin_output(NULL, 0);
                 begin_record("version", NULL);
-                string_field("version", "0.2.0");
+                string_field("version", FLOCATE_VERSION);
                 end_record();
                 finish_output(0);
             }

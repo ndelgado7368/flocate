@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 program = str(Path("flocate").resolve())
+version = Path("VERSION").read_text().strip()
 
 
 def run(*args, code=0):
@@ -34,7 +35,7 @@ with tempfile.TemporaryDirectory() as temp:
     home = Path(temp)
     db = home / "index.db"
     os.environ.update(FLOCATE_DB=str(db), HOME=temp, XDG_CONFIG_HOME=temp)
-    assert rows("--version")[0]["version"] == "0.2.0"
+    assert rows("--version")[0]["version"] == version
     assert "--json" in rows("--help")[0]["text"]
     empty = Path("empty")
     empty.mkdir()

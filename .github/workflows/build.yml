@@ -1,0 +1,79 @@
+name: Build and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Linux ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check version and architecture
+        run: |
+          test "$(dpkg --print-architecture)" = "${{ matrix.arch }}"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          fi
+      - name: Install build tools and test converters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential dpkg-dev pkg-config libsqlite3-dev libncurses-dev \
+            python3 poppler-utils lynx pandoc antiword unrtf man-db gzip bzip2 xz-utils
+      - name: Test without ncurses
+        run: |
+          make CURSES_LIBS= test
+          make clean
+      - name: Build, test and package the interactive version
+        run: |
+          pkg-config --exists ncursesw
+          make test
+          make test-all-formats
+          make test-dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flocate-linux-${{ matrix.arch }}
+          path: dist/flocate-linux-${{ matrix.arch }}.*
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: flocate-linux-*
+          path: dist
+          merge-multiple: true
+      - name: Verify both architectures and publish the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: dist
+        run: |
+          sha256sum -c flocate-linux-amd64.sha256
+          sha256sum -c flocate-linux-arm64.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --generate-notes --title "flocate $GITHUB_REF_NAME" \
+            --notes "For Debian or Ubuntu use the .deb package. For other compatible Linux distributions use the .tar.gz archive. Choose amd64 for Intel/AMD x86-64 or arm64 for AArch64." \
+            ./*.deb ./*.tar.gz ./*.sha256

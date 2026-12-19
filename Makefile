@@ -1,3 +1,4 @@
+VERSION := $(shell cat VERSION)
 CC ?= cc
 CFLAGS ?= -O2 -Wall -Wextra -Wpedantic
 LDLIBS += -lsqlite3
@@ -11,8 +12,8 @@ endif
 sources = $(wildcard src/*.c)
 headers = $(wildcard src/*.h)
 
-flocate: $(sources) $(headers) build/document.inc Makefile
-	$(CC) $(CPPFLAGS) -Ibuild $(CFLAGS) -std=c11 $(LDFLAGS) -o $@ $(sources) $(LDLIBS)
+flocate: $(sources) $(headers) build/document.inc Makefile VERSION
+	$(CC) $(CPPFLAGS) -DFLOCATE_VERSION='"$(VERSION)"' -Ibuild $(CFLAGS) -std=c11 $(LDFLAGS) -o $@ $(sources) $(LDLIBS)
 
 # Embed the optional extractor so the executable can move independently.
 build/document.inc: src/document.py Makefile
@@ -29,10 +30,18 @@ ifneq ($(strip $(CURSES_LIBS)),)
 endif
 
 clean:
-	rm -f flocate build/document.inc document.inc
+	rm -f flocate build/document.inc
 
 manuals: flocate
 	sh scripts/manuals.sh
+
+.PHONY: test-dist
+test-dist: dist
+	sh tests/packages.sh
+
+.PHONY: dist
+dist: flocate
+	sh scripts/package.sh
 
 .PHONY: test-all-formats
 test-all-formats: flocate

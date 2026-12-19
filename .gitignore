@@ -1,5 +1,6 @@
 # Local builds and release artifacts
 /build/
+/dist/
 /flocate
 /document.inc
 /*.bundle
