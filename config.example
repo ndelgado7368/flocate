@@ -1,0 +1,28 @@
+# Copy to ~/.config/flocate/config and uncomment one editor.
+# editor = code
+# editor = vim
+# editor = vi
+# editor = code --reuse-window --goto {file}:{line}
+# editor = emacsclient +{line} {file}
+# editor = my-editor {file}
+
+# PDF viewer, independent of the text editor
+# pdf_viewer = evince --page-index={page} {file}
+
+[search]
+# max_results = 20
+# context = 3
+# default_database = personal
+
+[index]
+# chunk_lines = 40
+# chunk_size = 8192
+# max_file_size = 100M
+
+# Add extensions or override defaults. Commands must output UTF-8 text.
+# With {file}, the converter receives the absolute file path.
+# Without {file}, the document is sent to standard input.
+[extractors]
+# docx = pandoc -f docx -t plain --wrap=none {file}
+# pdf = pdftotext -layout -enc UTF-8 {file} -
+# mytext = cat

@@ -1,0 +1,30 @@
+# Local builds and release artifacts
+/build/
+/flocate
+/document.inc
+/*.bundle
+*.o
+__pycache__/
+*.pyc
+
+# Local documents, indexes and settings
+/manuals/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+/.config/
+/.env
+/.env.*
+/.aws/
+/.agents/
+/.codex/
+
+# Editor and OS files
+.nvimlog
+*.swp
+*.swo
+*~
+.DS_Store

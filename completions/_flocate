@@ -1,0 +1,22 @@
+#compdef flocate
+local context state state_descr line
+typeset -A opt_args
+_arguments -s \
+  '*-d[select a database]:database:->database' \
+  '-g[personal index]' '-i[index recursively]' '-r[reset with -i]' \
+  '(-u --update)'{-u,--update}'[refresh changed files]' \
+  '-f[find indexed filenames]:glob:' '-e[extensions]:list:' \
+  '-n[result limit]:number:' '-C[context lines]:number:' '-p[plain text]' \
+  '--path[include path]:substring:' '--exclude[exclude path]:substring:' \
+  '--modified[recent files]:interval:' '--size[file size]:size:' \
+  '--open[open a result]:rank:' '--editor[editor command]:editor:_command_names' \
+  '--offset[skip results]:number:' '--chunk[read indexed text]:chunk id:' \
+  '--init' '--list' '--files' '--status' '--remove' '--check' '--prune' \
+  '--optimize' '--group' '--formats' '--json' '--jsonl' '--csv' '--version' '--help' \
+  '*:file or query:_files'
+if [[ $state == database ]]; then
+    local -a databases
+    databases=("${(@f)$(command flocate --list 2>/dev/null)}")
+    _describe 'database' databases
+    _files -g '*.db'
+fi

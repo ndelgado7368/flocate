@@ -1,0 +1,124 @@
+.TH FLOCATE 1 "December 2026" "flocate 0.2.0"
+.SH NAME
+flocate \- index local documents and search ranked text chunks
+.SH SYNOPSIS
+.B flocate
+.RI [ options ] " [query]"
+.br
+.B flocate
+.RI [ options ] " \-i" [ r ] " path ..."
+.br
+.B flocate
+.RI [ options ] " \-u"
+.SH DESCRIPTION
+A query is one SQLite FTS5 expression. Quote it for your shell.
+BM25 ranks chunks separately within each database.
+Without a query, a terminal build with ncurses searches as you type.
+Use arrows to select, Enter to open and Escape to exit.
+.SH DATABASES
+.TP
+.BI \-d " name-or-path"
+Choose a named database or an explicit path containing a slash or ending in .db.
+Repeat for a search across multiple databases.
+.TP
+.B \-g
+Select the personal database.
+.TP
+.B \-\-init
+Create a project index in the current directory.
+.TP
+.B \-\-list
+List named databases.
+.TP
+.B \-\-status
+Show database path and counts.
+.TP
+.B \-\-files
+List indexed files.
+.SH INDEXING
+.TP
+.B \-i
+Add or refresh files and recursively scan directories. Remember the inputs and extension filters.
+.TP
+.B \-ir
+Replace the selected index and remembered inputs with a new scan.
+.TP
+.BR \-u ", " \-\-update
+Refresh remembered inputs using size and modification time. Discover new files and remove
+confirmed deletions below scanned directories. No daemon is used.
+.TP
+.BI \-\-remove " paths"
+Delete entries without deleting source files.
+.TP
+.B \-\-prune
+Remove missing entries, including files under missing roots.
+.TP
+.B \-\-check
+Run SQLite and FTS5 integrity checks. Requires write access.
+.TP
+.B \-\-optimize
+Optimize FTS5 and SQLite.
+.TP
+.B \-\-formats
+Report configured converters and availability.
+.SH SEARCH
+.TP
+.BI \-f " glob"
+Match indexed base filenames. Quote wildcards.
+.TP
+.BI \-e " extensions"
+Comma-separated extension filter for indexing, listing or search.
+.TP
+.BI \-\-path " text"
+Require the substring in the absolute path.
+.TP
+.BI \-\-exclude " text"
+Omit paths containing this substring.
+.TP
+.BI \-\-modified " interval"
+Require recent modification. Suffixes are s, m, h, d and w.
+.TP
+.BI \-\-size " size"
+Test current size in bytes, optionally scaled by K, M or G. Prefix + or - for larger or smaller.
+.TP
+.B \-\-group
+Show the best chunk and count of matching chunks per file.
+.TP
+.BI \-n " count"
+Limit results per database. Default 20 for search, zero for unlimited.
+.TP
+.BI \-\-offset " count"
+Skip results per database.
+.TP
+.BI \-C " lines"
+Include surrounding lines from the indexed snapshot.
+.TP
+.BI \-\-chunk " id"
+Read a complete indexed chunk.
+.TP
+.BI \-\-open " rank"
+Open a numbered result in the configured editor or PDF viewer.
+.TP
+.BI \-\-editor " command"
+Override the opening command.
+.TP
+.B \-p
+Use plain text without the interactive browser.
+.TP
+.BR \-\-json ", " \-\-jsonl ", " \-\-csv
+Write one JSON response, JSON records per line or CSV search results.
+.TP
+.BR \-h ", " \-\-help
+Show usage.
+.TP
+.B \-\-version
+Show version.
+.SH FILES
+The default personal database is ~/.flocate.db. Project indexes use the same
+name. Named indexes are in ~/.local/share/flocate. Settings are in
+$XDG_CONFIG_HOME/flocate/config or ~/.config/flocate/config.
+.SH ENVIRONMENT
+FLOCATE_DB overrides automatic database discovery. VISUAL and EDITOR supply
+editor commands when the config does not select one.
+.SH EXIT STATUS
+Zero for success including no matches, one for runtime errors and two for invalid arguments.
